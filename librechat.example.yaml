@@ -242,6 +242,39 @@ actions:
 #       - -y
 #       - "mcp-obsidian"
 #       - /path/to/obsidian/vault
+#   supabase:
+#     type: http
+#     title: Supabase
+#     description: Supabase MCP tools for this project
+#     url: https://mcp.supabase.com/mcp?project_ref=your_project_ref
+#     startup: false
+#     chatMenu: true
+#     requiresOAuth: true
+#     serverInstructions: |
+#       Use Supabase tools for factual database queries. Never assume table names or columns.
+#       Always start with list_tables for schema discovery before execute_sql.
+#       Prefer aggregated SQL with explicit filters and LIMIT before raw rows.
+#       For cross-source analysis with Tecnofit, state join key and confidence.
+#       Keep responses auditable with: Escopo, Ferramentas usadas, Filtros, Resultado, Limitacoes, Proximo passo.
+#   tecnofit:
+#     command: npm
+#     args:
+#       - --workspace
+#       - packages/api
+#       - run
+#       - start:tecnofit-mcp
+#     serverInstructions: |
+#       Use Tecnofit tools for factual queries only.
+#       Decision protocol: confirm company/period/status when ambiguous.
+#       If multiple companies exist and user does not choose one, return per-company plus consolidated summary.
+#       Tool orchestration: discovery -> filters -> detail -> synthesis.
+#       Never invent enums/params; follow schema exactly. On schema error, retry once with minimal valid payload.
+#       Minimize sensitive data by default (mask CPF, avoid raw dumps unless explicitly requested).
+#       Never calculate churn without explicit formula, period, and source; if insufficient data, state limitation and provide proxy metric.
+#       Keep responses auditable with: Escopo, Ferramentas usadas, Filtros, Resultado, Limitacoes, Proximo passo.
+#     startup: true
+#     chatMenu: true
+#     timeout: 120000
 
 # Definition of custom endpoints
 endpoints:
