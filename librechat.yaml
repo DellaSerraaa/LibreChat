@@ -1,0 +1,67 @@
+version: 1.3.4
+
+interface:
+  mcpServers:
+    use: true
+    create: true
+    share: true
+    public: false
+
+mcpServers:
+  supabase:
+    type: http
+    title: Supabase
+    description: Supabase MCP tools for this project
+    url: https://mcp.supabase.com/mcp?project_ref=yxmivuyimjobhxwqrqkx
+    startup: false
+    chatMenu: true
+    requiresOAuth: true
+    serverInstructions: |
+      Use Supabase tools for factual database queries. Never assume table names or columns.
+      Always start with list_tables for schema discovery before execute_sql, unless schema was already confirmed in the same conversation context.
+      Prefer aggregated SQL first, with explicit filters and LIMIT, before returning raw rows.
+      If a query fails with relation/column not found, inspect schema again and retry once with a corrected query.
+      For cross-source analysis with Tecnofit, state the join key (cpf, email, or normalized name), confidence level, and any ambiguity.
+      For large result sets, return sample plus summary metrics and ask whether to expand.
+      Keep responses auditable with: Escopo, Ferramentas usadas, Filtros, Resultado, Limitacoes, Proximo passo.
+    timeout: 120000
+  tecnofit:
+    type: stdio
+    title: Tecnofit
+    description: Tecnofit MCP tools for this project
+    command: npx
+    args:
+      - -y
+      - tsx
+      - /app/packages/api/src/mcp/custom/tecnofit/server.ts
+    env:
+      TECNOFIT_API_KEY: ${TECNOFIT_API_KEY}
+      TECNOFIT_API_SECRET: ${TECNOFIT_API_SECRET}
+      TECNOFIT_BASE_URL: ${TECNOFIT_BASE_URL}
+    serverInstructions: |
+      Use Tecnofit tools for factual queries (customers, employees, contracts, products, attendances, receivables). Do not assume data that can be fetched.
+      Decision protocol: before heavy queries, confirm scope (company, period, status) when ambiguous.
+      If company context is unclear, call tecnofit_list_companies first.
+      If multiple companies exist and the user does not choose one, return results by company and a consolidated summary.
+      Tool orchestration: discovery -> filters -> detail -> synthesis.
+      If the user says "use all tools", use all relevant tools for the objective, not every available tool.
+      Prefer list_* for discovery and get_* for detail by ID.
+      Use dates in YYYY-MM-DD. Keep pagination conservative (limit 20-50 unless requested otherwise).
+      Schema discipline: never invent enums or params; respect tool schema exactly.
+      If a schema error happens, retry once with a minimal valid payload and report what changed.
+      Data minimization: do not expose secrets or unnecessary personal data.
+      By default, mask CPF (for example, *********88) and avoid full-document dumps unless explicitly requested.
+      For long listings, return sample + aggregates + option to expand.
+      Metrics protocol: never calculate churn without explicit formula, period, and data source.
+      If cancellation timing is insufficient for true churn, state limitation and provide a clearly labeled proxy metric.
+      Playbook - Clientes por unidade: detect multiple companies, then return per-company and consolidated.
+      Playbook - Aulas por professor: identify professor in Tecnofit, validate class/turma data in Supabase when needed, then reconcile with attendances.
+      Playbook - Churn: request period/definition first; if insufficient data, refuse false precision and propose next best metric.
+      Playbook - Ocupacao de turmas: summarize status per turma with occupancy flags and bottlenecks.
+      Keep responses auditable with: Escopo, Ferramentas usadas, Filtros, Resultado, Limitacoes, Proximo passo.
+      Always report page/limit and key identifiers used.
+      If no data, say so clearly and propose the next useful filter.
+      On API errors, summarize cause and suggest corrective action (companyId, date window, status, pagination).
+    startup: true
+    chatMenu: true
+    timeout: 120000
